@@ -21,6 +21,15 @@ struct Position {
 
 int main(void)
 {
+    switch (key) {
+    case KEY_UP:    if (direction != DIR_DOWN)  direction = DIR_UP;    break;
+    case KEY_DOWN:  if (direction != DIR_UP)    direction = DIR_DOWN;  break;
+    case KEY_LEFT:  if (direction != DIR_RIGHT) direction = DIR_LEFT;  break;
+    case KEY_RIGHT: if (direction != DIR_LEFT)  direction = DIR_RIGHT; break;
+    case 'q':       gameOver = 1;                                      break;
+}
+
+
     struct Position snake[20 * 20];   // snake[0] is the head; room to fill the pit
     int snakeLength = INITIAL_LENGTH;
     struct Position apple;
