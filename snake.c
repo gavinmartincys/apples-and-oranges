@@ -108,6 +108,13 @@ int main(void)
             nextHead.col++;
         }
 
+        // collision logic for hitting the wall
+        if (snake[0].row <= 0 || snake[0].row >= WIDTH - 1 ||
+            snake[0].col <= 0 || snake[0].col >= HEIGHT - 1) {
+            gameOver = 1;
+        }
+
+
         // Eat the apple and grow
         ateApple = (nextHead.row == apple.row && nextHead.col == apple.col);
         if (ateApple && snakeLength < WIDTH * HEIGHT) {
@@ -152,6 +159,10 @@ int main(void)
 
         // Uses the move delay to make sure the snake can't move too fast
         napms(MOVE_DELAY);
+
+        
+
+
     }
 
     endwin();
