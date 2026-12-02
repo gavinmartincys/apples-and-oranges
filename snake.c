@@ -7,7 +7,7 @@
 static int WIDTH          = 20;  // playable columns
 static int HEIGHT         = 20;  // playable rows
 static int INITIAL_LENGTH = 3;   // starting length, including head
-static int MOVE_DELAY     = 150; // how fast you can move in milliseconds
+static int MOVE_DELAY     = 150; // how fast the snake moves in milliseconds
 
 static char HEAD  = '@';
 static char BODY  = 'o';
@@ -40,10 +40,11 @@ int main(void)
     int direction = DIR_RIGHT;        // which way the snake is moving
     int startDirection;               // direction at the start of this move
     int gameOver  = 0;                // set to 1 when the game should end
+    int winLength = WIDTH + HEIGHT;   // half the perimeter of the pit as per directions
     int key;                          // last key the player pressed
     int row, col, i;
 
-    srand((unsigned int)time(NULL)); //This makes a random number, to be used for the apple later
+    srand((unsigned int)time(NULL)); // This makes a random number, to be used for the apple later
 
     // Snake spawns in the middle, and its body trails to the left
     for (i = 0; i < snakeLength; i++) {
@@ -89,11 +90,8 @@ int main(void)
             case KEY_DOWN:  if (startDirection != DIR_UP)    direction = DIR_DOWN;  break;
             case KEY_LEFT:  if (startDirection != DIR_RIGHT) direction = DIR_LEFT;  break;
             case KEY_RIGHT: if (startDirection != DIR_LEFT)  direction = DIR_RIGHT; break;
-            case 'q':       gameOver = 1;                                           break;
+            case 'q':       endwin(); return 0;   // quit right away, no end screen
             }
-        }
-        if (gameOver) {
-            break;
         }
 
         // Take the current direction, and move the snake's head that direction by 1
@@ -108,12 +106,23 @@ int main(void)
             nextHead.col++;
         }
 
-        // collision logic for hitting the wall
-        if (snake[0].row <= 0 || snake[0].row >= WIDTH - 1 ||
-            snake[0].col <= 0 || snake[0].col >= HEIGHT - 1) {
+        // Lose: the head would go past the border
+        if (nextHead.row < 0 || nextHead.row >= HEIGHT ||
+            nextHead.col < 0 || nextHead.col >= WIDTH) {
             gameOver = 1;
         }
 
+        // Lose: the head would hit the body. The tail is skipped because it moves out of the way this step
+        for (i = 0; i < snakeLength - 1; i++) {
+            if (snake[i].row == nextHead.row && snake[i].col == nextHead.col) {
+                gameOver = 1;
+            }
+        }
+
+        // Stop before moving, so the snake stays where it crashed
+        if (gameOver) {
+            break;
+        }
 
         // Eat the apple and grow
         ateApple = (nextHead.row == apple.row && nextHead.col == apple.col);
@@ -129,6 +138,11 @@ int main(void)
 
         if (ateApple) {
             needNewApple = 1;
+        }
+
+        // Win: the snake is as long as half the perimeter. The loop ends after this frame is drawn
+        if (snakeLength >= winLength) {
+            gameOver = 1;
         }
 
         // Wipes the previous frame so you only see the current snake and not an infinite trail
@@ -153,17 +167,27 @@ int main(void)
         }
         mvaddch(snake[0].row + 1, snake[0].col + 1, HEAD);
 
-        mvprintw(HEIGHT + 3, 0, "Length: %d", snakeLength);
+        mvprintw(HEIGHT + 3, 0, "Length: %d / %d", snakeLength, winLength);
         mvprintw(HEIGHT + 4, 0, "Arrow keys to turn, q to quit");
         refresh();
 
         // Uses the move delay to make sure the snake can't move too fast
         napms(MOVE_DELAY);
-
-        
-
-
     }
+
+    // Since gameOver is true, was it a win or a loss?
+
+    if (snakeLength >= winLength) {
+        mvprintw(HEIGHT / 2, WIDTH / 2, " YOU WIN! ");
+    } else {
+        mvprintw(HEIGHT / 2, WIDTH / 2, " GAME OVER ");
+    }
+    mvprintw(HEIGHT + 4, 0, "Press any key to exit...      ");
+    refresh();
+
+    nodelay(stdscr, FALSE);   // make getch() wait for a key again
+    flushinp();               // ignore keys pressed during the game
+    getch();
 
     endwin();
     return 0;
