@@ -14,7 +14,7 @@ static int VERTICAL_DELAY   = 180;  // milliseconds between steps going up or do
 
 static char HEAD  = '@';
 static char BODY  = 'o';
-static char APPLE = '*';
+static char APPLE = ' ';
 static char WALL  = '#';
 
 static int RED_PAIR    = 1;      // color pair number for odd fruits (apples)
